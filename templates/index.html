@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TruthLens AI</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header><b>TRUTH<span>LENS</span> <small>AI</small></b><em>NLP • MACHINE LEARNING • RESPONSIBLE AI</em></header>
+<main>
+<section class="hero"><div><label>FAKE NEWS DETECTION SYSTEM</label><h1>Verify the signal.<br><span>Question the claim.</span></h1>
+<p>Paste a news headline or article and let the trained NLP model estimate whether its language resembles real or fake examples in the training data.</p></div>
+<div class="card"><small>MODEL</small><h3>{{ metadata.model }}</h3><strong>{{ metadata.accuracy or '—' }}{% if metadata.accuracy %}%{% endif %}</strong><small>test accuracy</small></div></section>
+<section class="grid">
+<div class="card"><div class="head"><h2>News Analyzer</h2><small id="status">READY</small></div>
+<textarea id="news" placeholder="Paste a news headline or article here..."></textarea>
+<button id="analyze">Analyze News</button> <button id="clear" class="ghost">Clear</button>
+<div id="result" class="result hidden"></div></div>
+<div class="card"><div class="head"><h2>Model Metrics</h2></div>
+<div class="metrics"><div>Accuracy<b>{{ metadata.accuracy or '—' }}{% if metadata.accuracy %}%{% endif %}</b></div>
+<div>Precision<b>{{ metadata.precision or '—' }}{% if metadata.precision %}%{% endif %}</b></div>
+<div>Recall<b>{{ metadata.recall or '—' }}{% if metadata.recall %}%{% endif %}</b></div>
+<div>F1 Score<b>{{ metadata.f1 or '—' }}{% if metadata.f1 %}%{% endif %}</b></div></div>
+<p class="flow">Text → Cleaning → TF-IDF → Logistic Regression → Prediction</p></div></section>
+<section class="card"><div class="head"><h2>Bulk CSV Scanner</h2><small>OPTIONAL</small></div>
+<p>Upload a CSV with a <b>text</b>, <b>title</b> or <b>content</b> column.</p>
+<input id="csv" type="file" accept=".csv"><button id="bulk" class="ghost">Scan CSV</button><div id="bulkResult"></div></section>
+<footer>TruthLens AI • Academic Prototype • Predictions are model estimates, not factual verification.</footer>
+</main>
+<script>
+const $=x=>document.getElementById(x);
+$("analyze").onclick=async()=>{let text=$("news").value.trim();if(text.length<20){alert("Enter at least 20 characters.");return}
+$("status").textContent="ANALYZING";let r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});let d=await r.json();$("status").textContent="READY";let b=$("result");b.className="result";
+if(d.error){b.innerHTML="<b>Error:</b> "+d.error;return}let fake=d.label==="FAKE NEWS";
+b.innerHTML=`<h2 class="${fake?'fake':'real'}">${d.label}</h2><p>Confidence: <b>${d.confidence}%</b></p><p>Real: ${d.real_probability}% &nbsp; | &nbsp; Fake: ${d.fake_probability}%</p><small>${d.timestamp}. Statistical prediction only.</small>`};
+$("clear").onclick=()=>{$("news").value="";$("result").className="result hidden"};
+$("bulk").onclick=async()=>{let f=$("csv").files[0];if(!f){alert("Choose a CSV.");return}let fd=new FormData();fd.append("file",f);let r=await fetch("/bulk",{method:"POST",body:fd});let d=await r.json();$("bulkResult").innerHTML=d.error?d.error:`${d.count} records processed. Output: ${d.file}`};
+</script></body></html>

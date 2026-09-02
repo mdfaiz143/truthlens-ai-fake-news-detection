@@ -1,0 +1,9 @@
+{
+  "model": "TF-IDF + Logistic Regression",
+  "dataset_size": 38826,
+  "test_size": 7766,
+  "accuracy": 99.0,
+  "precision": 99.46,
+  "recall": 98.35,
+  "f1": 98.9
+}

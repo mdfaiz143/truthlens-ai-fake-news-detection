@@ -83,7 +83,6 @@ TruthLens_AI_Fake_News_Detection_Project/
 ├── train_model.py
 ├── requirements.txt
 ├── README.md
-├── PROJECT_INFO.txt
 ├── .gitignore
 │
 ├── data/
@@ -100,16 +99,19 @@ TruthLens_AI_Fake_News_Detection_Project/
 │
 └── templates/
     └── index.html
-    
-    ---
+```
+
+---
 
 ## ⚙️ How to Run
 
-### 1. Create a virtual environment
-
 ```bash
 python -m venv .venv
-.venv\Scripts\activate.bat
+# Windows: .venv\Scripts\activate.bat
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python train_model.py
-python app.pyS
+python app.py
+```
+
+Then open http://127.0.0.1:5000 in your browser.
